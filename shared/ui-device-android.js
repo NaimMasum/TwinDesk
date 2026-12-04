@@ -51,6 +51,7 @@
 
       const showBtn = D.button(t('Show screen'), 'show', () => api.phoneScreen(true));
       showBtn.classList.add('primary');
+      if (window.TdModules && TdModules.pageOff(TdModules.off, 'mirror')) showBtn.hidden = true;
       const ring = D.ring(doIt);
       const lockBtn = D.button(t('Lock'), 'lock', () => doIt({ do: 'lock' }));
       const wifi = D.wifi();
@@ -124,10 +125,10 @@
         // shortcuts
         const ringing = !!(ctl && ctl.ringing);
         shortcuts.render([
-          { id: 'show', label: t('Show screen'), icon: GLYPH.show, color: 'linear-gradient(#5ac8fa, #007aff)', state: ready ? devName : t('Needs wireless debugging (Connection)'), run: () => ready && api.phoneScreen(true) },
+          { id: 'show', label: t('Show screen'), icon: GLYPH.show, color: 'linear-gradient(#5ac8fa, #007aff)', has: !(window.TdModules && TdModules.pageOff(TdModules.off, 'mirror')), state: ready ? devName : t('Needs wireless debugging (Connection)'), run: () => ready && api.phoneScreen(true) },
           { id: 'ring', label: ringing ? t('Stop ringing') : t('Ring'), icon: GLYPH.ring, color: 'linear-gradient(#ff6961, #ff3b30)', has: can('ring'), on: ringing, state: t('Find {phone}', { phone: devName }), run: () => doIt({ do: ringing ? 'ringStop' : 'ring' }) },
           { id: 'lock', label: t('Lock'), icon: GLYPH.lock, color: 'linear-gradient(#8e8e93, #48484a)', has: can('lock'), state: devName, run: () => doIt({ do: 'lock' }) },
-          { id: 'files', label: t('Send files'), icon: GLYPH.send, color: 'linear-gradient(#64d2ff, #0a84ff)', state: t('To {phone}', { phone: devName }), run: () => api.chooseSendFiles() },
+          { id: 'files', label: t('Send files'), icon: GLYPH.send, color: 'linear-gradient(#64d2ff, #0a84ff)', has: !(window.TdModules && TdModules.pageOff(TdModules.off, 'files')), state: t('To {phone}', { phone: devName }), run: () => api.chooseSendFiles() },
           ...D.pageTiles(s),
         ]);
 

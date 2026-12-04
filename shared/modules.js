@@ -16,37 +16,23 @@
   // id, the sidebar pages it holds (every app's ids: the Mac's share/receive are the PC's and
   // Linux's pc-mac/mac-pc), and the page scripts that only it needs (any of `of` on loads one).
   const LIST = [
-    { id: 'share', label: 'Share screen', pages: ['share', 'pc-mac'] },
-    { id: 'receive', label: 'Receive screen', pages: ['receive', 'mac-pc'] },
-    { id: 'apps', label: 'Apps', pages: ['apps'] },
     { id: 'cursor', label: 'Cursor', pages: ['cursor'] },
     { id: 'keyboard', label: 'Keyboard', pages: ['keyboard'] },
     { id: 'remote', label: 'Remote', pages: ['remote'] },
-    { id: 'activity', label: 'Activity', pages: ['activity'] },
-    { id: 'clipboard', label: 'Clipboard', pages: ['clipboard'] },
-    { id: 'notifications', label: 'Notifications', pages: ['notifications'] },
-    { id: 'files', label: 'Files', pages: ['files'] },
-    { id: 'mount', label: 'Mount', pages: ['mount'] },
-    { id: 'audio', label: 'Audio', pages: ['audio'] },
-    { id: 'camera', label: 'Camera', pages: ['camera'] },
-    { id: 'rezume', label: 'ReZume', pages: ['rezume'] },
-    { id: 'terminal', label: 'Terminal', pages: ['terminal'] },
-    { id: 'calls', label: 'Calls', pages: ['calls'] },
-    { id: 'messages', label: 'Messages', pages: ['messages'] },
-    { id: 'media', label: 'Media', pages: ['media'] },
-    { id: 'pfiles', label: 'Phone files', pages: ['pfiles'] },
-    { id: 'papps', label: 'Phone apps', pages: ['papps'] },
-    { id: 'mirror', label: 'Phone screen', pages: ['mirror', 'ios-mirror'] },
-    { id: 'deck', label: 'Deck', pages: ['deck'] },
-    { id: 'drop', label: 'Drop', pages: ['drop'] }, // off: no conversation with other devices (shared/drop-host.js isn't started)
-    { id: 'debug', label: 'Debug', pages: ['debug'] }, // off: no Debug page (remote debugging of this device stays as set)
-    { id: 'web', label: 'TwinDesk Web', pages: ['web', 'wd-overview', 'wd-drop'] },
-    { id: 'airplay', label: 'AirPlay', pages: ['airplay'] },
-    { id: 'iossign', label: 'TwinDesk iPhone', pages: ['iossign'] },
     { id: 'multi', label: 'Multi-device', pages: ['multi'] },
-    { id: 'fullkvm', label: WIN ? 'Login & UAC' : 'Login & admin', pages: ['fullkvm'] }, // TwinDesk Professional, Windows and Linux (shared/ui-fullkvm.js: Login & UAC and Biometric unlock); off: the app doesn't use the service either (shared/edition.js)
-    { id: 'phoneunlock', label: 'Phone unlock', pages: ['biounlock'] }, // TwinDesk Professional: a phone's fingerprint or Face ID unlocks this computer (shared/ui-fullkvm.js)
+    { id: 'fullkvm', label: WIN ? 'Login & UAC' : 'Login & admin', pages: ['fullkvm'] },
   ];
+  // Non-KVM modules are permanently disabled in this KVM-only build.
+  const NON_KVM_PAGES = {
+    share: ['share', 'pc-mac'], receive: ['receive', 'mac-pc'], apps: ['apps'],
+    activity: ['activity'], clipboard: ['clipboard'], notifications: ['notifications'],
+    files: ['files'], mount: ['mount'], audio: ['audio'], camera: ['camera'],
+    rezume: ['rezume'], terminal: ['terminal'], calls: ['calls'], messages: ['messages'],
+    media: ['media'], pfiles: ['pfiles'], papps: ['papps'], mirror: ['mirror', 'ios-mirror'],
+    deck: ['deck'], drop: ['drop'], debug: ['debug'], web: ['web', 'wd-overview', 'wd-drop'],
+    airplay: ['airplay'], iossign: ['iossign'], phoneunlock: ['biounlock'],
+  };
+  const NON_KVM_IDS = Object.keys(NON_KVM_PAGES);
   // Always there: not modules.
   const FIXED = ['general', 'about', 'connection', 'overview', 'android-overview', 'ios-overview', 'phone', 'setup'];
   // Page scripts (basenames) that only modules use: loaded when any of the modules is on.
@@ -64,12 +50,14 @@
     'ui-drop.js': ['drop'], 'ui-debug.js': ['debug'],
   };
   const IDS = LIST.map((m) => m.id);
+  const ALL_IDS = [...IDS, ...NON_KVM_IDS];
   const byPage = {};
   for (const m of LIST) for (const p of m.pages) byPage[p] = m.id;
+  for (const [id, pages] of Object.entries(NON_KVM_PAGES)) for (const p of pages) byPage[p] = id;
 
-  const ids = (v) => [...new Set((Array.isArray(v) ? v : []).filter((x) => IDS.includes(x)))];
-  // settings.modules from a file or the UI, always well-formed.
-  const normalize = (v) => ({ off: ids(v && v.off), was: ids(v && v.was) });
+  const ids = (v) => [...new Set((Array.isArray(v) ? v : []).filter((x) => ALL_IDS.includes(x)))];
+  // settings.modules from a file or the UI, always well-formed; non-KVM modules stay off.
+  const normalize = (v) => ({ off: [...new Set([...ids(v && v.off), ...NON_KVM_IDS])], was: ids(v && v.was).filter((x) => IDS.includes(x)) });
   const isOn = (cfg, id) => !normalize(cfg).off.includes(id);
   // The module a page belongs to, or null (fixed, or not a module page).
   const ofPage = (page) => byPage[page] || null;

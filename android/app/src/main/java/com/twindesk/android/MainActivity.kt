@@ -192,19 +192,21 @@ private fun peerShown(core: Core, t: Tab): Boolean {
     }
 }
 
+private val KVM_TABS = setOf(Tab.Overview, Tab.Connection, Tab.Cursor, Tab.Keyboard, Tab.Remote, Tab.General, Tab.About)
+
 // The pages in the person's order (Arrange.kt), General and About last.
 private fun ordered(core: Core): List<Tab> =
-    NavOrder.sort(core.store, Tab.entries.filter { it.group != "bottom" }) { it.name.lowercase() } + Tab.entries.filter { it.group == "bottom" }
+    NavOrder.sort(core.store, Tab.entries.filter { it in KVM_TABS && it.group != "bottom" }) { it.name.lowercase() } + Tab.entries.filter { it in KVM_TABS && it.group == "bottom" }
 
 // The bottom bar, four pages and More: Overview first while connected, Connection second; before that Connection first.
 // Arranged: the first pages shown, as many as chosen.
 private fun bottom(core: Core): List<Tab> = NavOrder.load(core.store)?.let { s -> ordered(core).filter { it.group != "bottom" && shown(core, it) }.take(s.bar) } ?: when {
-    core.host != null -> listOf(Tab.Overview, Tab.Connection, Tab.Screen, Tab.Files)
-    peerMode(core) -> listOf(Tab.Overview, Tab.Connection, Tab.Remote, Tab.Screen, Tab.Files).filter { peerShown(core, it) }.take(4)
-    else -> listOf(Tab.Connection, Tab.Screen, Tab.Files, Tab.Clipboard)
+    core.host != null -> listOf(Tab.Overview, Tab.Connection, Tab.Remote, Tab.Cursor)
+    peerMode(core) -> listOf(Tab.Overview, Tab.Connection, Tab.Remote).filter { peerShown(core, it) }.take(4)
+    else -> listOf(Tab.Connection, Tab.Remote, Tab.Cursor, Tab.Keyboard)
 }
 // Overview only while connected (elsewhere, Connection shows); with a phone, only what it can do.
-private fun shown(core: Core, t: Tab) = core.moduleOn(t.name.lowercase()) && // General › Modules (Modules.kt)
+private fun shown(core: Core, t: Tab) = t in KVM_TABS && core.moduleOn(t.name.lowercase()) && // General › Modules (Modules.kt)
     (t != Tab.Deck || (core.host != null && core.deck.offered)) && // the computer has the Deck on
     if (peerMode(core)) peerShown(core, t) else t != Tab.Overview || core.host != null
 
@@ -1883,7 +1885,7 @@ private fun ModulesCard(core: Core) {
     val ctx = LocalContext.current
     var off by remember { mutableStateOf(Modules.off(core.store)) }
     var open by remember { mutableStateOf(false) } // collapsed each time the page opens
-    val all = Tab.entries.filter { it.name.lowercase() !in Modules.FIXED }
+    val all = Tab.entries.filter { it in KVM_TABS && it.name.lowercase() !in Modules.FIXED }
     MacCard(tr("Modules")) {
         MacRow(
             tr("Modules"),
@@ -1892,7 +1894,7 @@ private fun ModulesCard(core: Core) {
             first = true, onClick = { open = !open },
         ) { Text(if (open) tr("Done") else tr("Choose"), color = pal.accent, fontSize = 14.sp) }
         if (off != core.modulesAtStart) MacRow(tr("Restart to apply"), tr("Modules load or unload when TwinDesk starts")) { Primary(tr("Restart")) { Modules.restart(ctx) } }
-        if (open) for (t in Tab.entries) {
+        if (open) for (t in all) {
             val id = t.name.lowercase()
             if (id in Modules.FIXED) continue
             SwitchRow(tr(t.title), "", id !in off) {

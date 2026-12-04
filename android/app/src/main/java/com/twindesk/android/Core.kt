@@ -104,19 +104,11 @@ class Core private constructor(val ctx: Context) : Link.Events {
     // General › Modules (Modules.kt): the modules off when this process started; a page off isn't
     // shown and its features hear nothing from the computer.
     val modulesAtStart: Set<String> = Modules.off(store)
-    fun moduleOn(id: String) = id in Modules.FIXED || id !in modulesAtStart
-    private val features: List<Feature> = listOf(net, sync, clip, notifs, files, fclip, info, apps, wake, adb, pointer, input, drive, screen, macSound, shortcuts, kvm, remote, hub, share, sound, mirror, shots, nowPlaying, rezume, dev, mesh, pcMedia, deck, tether, phoneNet, drop, unlock, debugLog)
+    fun moduleOn(id: String) = id in Modules.KVM_IDS && (id in Modules.FIXED || id !in modulesAtStart)
+    private val features: List<Feature> = listOf(net, sync, info, wake, adb, pointer, input, kvm, remote, dev, mesh, debugLog)
         .filter { f ->
             when (f) {
-                clip, fclip -> moduleOn("clipboard")
-                notifs -> moduleOn("notifications")
-                rezume -> moduleOn("rezume")
-                drop -> moduleOn("drop")
                 remote -> moduleOn("remote")
-                pcMedia, nowPlaying -> moduleOn("media")
-                sound, macSound -> moduleOn("sound")
-                hub -> listOf("calls", "messages", "photos", "fileaccess").any(::moduleOn)
-                deck -> moduleOn("deck")
                 else -> true
             }
         }

@@ -11,6 +11,8 @@ import android.content.Intent
 object Modules {
     // Pages that are always there.
     val FIXED = setOf("overview", "connection", "general", "about")
+    // KVM-only build: only mouse, keyboard, and remote sharing pages are enabled.
+    val KVM_IDS = setOf("overview", "connection", "cursor", "keyboard", "remote", "general", "about")
     private const val KEY = "modules.off"
 
     fun off(store: Store): Set<String> = store.prefsSet(KEY)

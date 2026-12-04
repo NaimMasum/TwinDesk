@@ -82,8 +82,8 @@ function normalize(s) {
     rev: 12, // settings revision (upgrades in normalize, like the Mac's store.js)
     kvm: {
       jumps: require('../shared/jumpkeys.js').clean(kvm.jumps), // Multi-device jump shortcuts (shared/jumpkeys.js)
-      mouse: bool(kvm.mouse, false),
-      keyboard: bool(kvm.keyboard, false),
+      mouse: bool(kvm.mouse, true),
+      keyboard: bool(kvm.keyboard, true),
       driveOther: bool(kvm.driveOther, true),
       beDriven: bool(kvm.beDriven, true),
       resistancePx: Math.round(num(kvm.resistancePx, P.RESISTANCE_PX, 0, 400)),
